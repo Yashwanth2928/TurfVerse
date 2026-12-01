@@ -44,7 +44,8 @@ app.get("/api/test-db", async (req, res) => {
   }
 });
 
-// Get all active turfs
+
+ // Get all active turfs
 app.get("/api/turfs", async (req, res) => {
   try {
     const { data, error } = await supabase
@@ -52,12 +53,7 @@ app.get("/api/turfs", async (req, res) => {
       .select("*")
       .eq("is_active", true);
 
-    if (error) {
-      return res.status(500).json({
-        success: false,
-        message: error.message
-      });
-    }
+    if (error) throw error;
 
     res.json({
       success: true,
@@ -71,17 +67,43 @@ app.get("/api/turfs", async (req, res) => {
   }
 });
 
+// Get available refreshments
+app.get("/api/refreshments", async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("refreshments")
+      .select("*")
+      .eq("is_available", true);
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    console.error("Refreshments error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
+
 // Create a booking
 app.post("/api/bookings", async (req, res) => {
   try {
     const {
-      user_id,
-      turf_id,
-      start_time,
-      total_price
-    } = req.body;
+  user_id,
+  turf_id,
+  start_time,
+  end_time,
+  total_price
+} = req.body;
 
-    if (!turf_id || !start_time || total_price == null) {
+    if (!turf_id || !start_time || !end_time || total_price == null) {
       return res.status(400).json({
         success: false,
         message: "Missing required booking details"
@@ -92,12 +114,13 @@ app.post("/api/bookings", async (req, res) => {
       .from("bookings")
       .insert([
         {
-          user_id: user_id || null,
-          turf_id,
-          start_time,
-          total_price,
-          status: "pending"
-        }
+  user_id: user_id || null,
+  turf_id,
+  start_time,
+  end_time,
+  total_price,
+  status: "pending"
+}
       ])
       .select()
       .single();

@@ -989,3 +989,64 @@ button, a {
     padding: 20px;
   }
 }
+
+/* MOBILE NAVBAR */
+
+.mobile-menu {
+  display: none;
+  cursor: pointer;
+}
+
+.mobile-nav-links {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .nav-links,
+  .nav-actions {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    padding: 20px 5%;
+    gap: 20px;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
+    z-index: 100;
+  }
+
+  .mobile-nav-links a {
+    color: #46544b;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 5px 0;
+  }
+
+  .mobile-nav-links a:hover {
+    color: #1da565;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    height: 70px;
+  }
+
+  .logo {
+    font-size: 25px;
+  }
+}
