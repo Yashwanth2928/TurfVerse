@@ -1050,3 +1050,189 @@ button, a {
     font-size: 25px;
   }
 }
+
+
+/* ==============================
+   TURFVERSE THEME SWITCHING
+============================== */
+
+/* Theme toggle button */
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dce7df;
+  border-radius: 50%;
+  background: transparent;
+  color: #168452;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.theme-toggle:hover {
+  background: #e8f5e9;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] body {
+  background: #111a15;
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .navbar {
+  background: #18251d;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+}
+
+:root[data-theme="dark"] .logo,
+:root[data-theme="dark"] .nav-links a,
+:root[data-theme="dark"] .login-link {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .nav-links a:hover {
+  color: #39d58c;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  color: #facc15;
+  border-color: #405347;
+}
+
+:root[data-theme="dark"] .theme-toggle:hover {
+  background: #26382c;
+}
+
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .about-content h2,
+:root[data-theme="dark"] .service-card h3,
+:root[data-theme="dark"] .turf-card-content h3,
+:root[data-theme="dark"] .refreshment-card h3 {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .services,
+:root[data-theme="dark"] .refreshments {
+  background: #17231b;
+}
+
+:root[data-theme="dark"] .turfs,
+:root[data-theme="dark"] .section {
+  background-color: #111a15;
+}
+
+:root[data-theme="dark"] .service-card,
+:root[data-theme="dark"] .turf-card,
+:root[data-theme="dark"] .refreshment-card {
+  background: #1d2b22;
+  border-color: #34483a;
+}
+
+:root[data-theme="dark"] .service-card p,
+:root[data-theme="dark"] .about-content > p,
+:root[data-theme="dark"] .section-heading p,
+:root[data-theme="dark"] .turf-description,
+:root[data-theme="dark"] .turf-location,
+:root[data-theme="dark"] .refreshment-card p {
+  color: #b1c2b6;
+}
+
+:root[data-theme="dark"] .turf-card-bottom {
+  border-color: #34483a;
+}
+
+:root[data-theme="dark"] .booking-card,
+:root[data-theme="dark"] .turf-modal {
+  background: #1d2b22;
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .booking-heading h2,
+:root[data-theme="dark"] .modal-content h2,
+:root[data-theme="dark"] .modal-content h3 {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .booking-form label {
+  color: #c6d6ca;
+}
+
+:root[data-theme="dark"] .field {
+  background: #25372b;
+  border-color: #405347;
+}
+
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .field input::placeholder {
+  color: #a2b4a7;
+}
+
+:root[data-theme="dark"] .image-label {
+  background: #1d2b22;
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .image-label span {
+  color: #b1c2b6;
+}
+
+:root[data-theme="dark"] .empty-state {
+  background: #1d2b22;
+  border-color: #405347;
+}
+
+:root[data-theme="dark"] .empty-state h3 {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .empty-state p {
+  color: #b1c2b6;
+}
+
+:root[data-theme="dark"] .modal-content p {
+  color: #b1c2b6;
+}
+
+:root[data-theme="dark"] .mobile-nav-links {
+  background: #18251d;
+}
+
+:root[data-theme="dark"] .mobile-nav-links a,
+:root[data-theme="dark"] .mobile-nav-links span {
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .mobile-nav-links button {
+  background: #26382c;
+  color: #e5eee8;
+  border: 1px solid #405347;
+  padding: 10px;
+  border-radius: 7px;
+}
+
+:root[data-theme="dark"] .my-bookings {
+  background: #111a15;
+  color: #e5eee8;
+}
+
+:root[data-theme="dark"] .booking-card {
+  background: #1d2b22;
+  color: #e5eee8;
+  border: 1px solid #34483a;
+}
+
+/* Smooth theme transition */
+body,
+.navbar,
+.service-card,
+.turf-card,
+.refreshment-card,
+.booking-card {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}

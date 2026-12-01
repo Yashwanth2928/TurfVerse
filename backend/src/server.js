@@ -92,16 +92,47 @@ app.get("/api/refreshments", async (req, res) => {
 });
 
 
+
+// Get bookings for a specific user
+app.get("/api/bookings/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const { data, error } = await supabase
+      .from("bookings")
+      .select(`
+        *,
+        turfs (
+          name,
+          location
+        )
+      `)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Fetch bookings error:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
+
 // Create a booking
 app.post("/api/bookings", async (req, res) => {
   try {
     const {
-  user_id,
-  turf_id,
-  start_time,
-  end_time,
-  total_price
-} = req.body;
+      user_id,
+      turf_id,
+      start_time,
+      end_time,
+      total_price
+    } = req.body;
 
     if (!turf_id || !start_time || !end_time || total_price == null) {
       return res.status(400).json({
@@ -112,22 +143,18 @@ app.post("/api/bookings", async (req, res) => {
 
     const { data, error } = await supabase
       .from("bookings")
-      .insert([
-        {
-  user_id: user_id || null,
-  turf_id,
-  start_time,
-  end_time,
-  total_price,
-  status: "pending"
-}
-      ])
+      .insert([{
+        user_id: user_id || null,
+        turf_id,
+        start_time,
+        end_time,
+        total_price,
+        status: "pending"
+      }])
       .select()
       .single();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     res.status(201).json({
       success: true,
@@ -136,7 +163,6 @@ app.post("/api/bookings", async (req, res) => {
     });
   } catch (error) {
     console.error("Booking error:", error);
-
     res.status(500).json({
       success: false,
       message: error.message

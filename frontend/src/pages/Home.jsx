@@ -1,4 +1,4 @@
-
+import supabase from "../supabase";
 import { useEffect, useState } from "react";
 
 import {
@@ -99,18 +99,27 @@ const handleBookTurf = () => {
 };
 
 
+
 const handleBookingSubmit = async () => {
   try {
     setBookingMessage("");
 
-    const turf = turfs.find(
-  (t) => t.id === bookingTurfId
-);
+    // Check login
+    const { data: { user } } = await supabase.auth.getUser();
 
-if (!turf) {
-  setBookingMessage("Please select a turf using View Details → Book This Turf.");
-  return;
-}
+    if (!user) {
+      setBookingMessage("Please login before booking.");
+      return;
+    }
+
+    const turf = turfs.find(
+      (t) => t.id === bookingTurfId
+    );
+
+    if (!turf) {
+      setBookingMessage("Please select a turf using View Details → Book This Turf.");
+      return;
+    }
 
     if (!bookingDate || !preferredTime) {
       setBookingMessage("Please select a date and time.");
@@ -130,9 +139,10 @@ if (!turf) {
     const startTime = new Date(
       `${bookingDate}T${String(hour24).padStart(2, "0")}:00:00`
     );
+
     const endTime = new Date(
-  startTime.getTime() + 60 * 60 * 1000
-);
+      startTime.getTime() + 60 * 60 * 1000
+    );
 
     const response = await fetch(
       "https://turfverse-backend.onrender.com/api/bookings",
@@ -142,11 +152,12 @@ if (!turf) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-  turf_id: turf.id,
-  start_time: startTime.toISOString(),
-  end_time: endTime.toISOString(),
-  total_price: turf.price_per_hour
-})
+          user_id: user.id,
+          turf_id: turf.id,
+          start_time: startTime.toISOString(),
+          end_time: endTime.toISOString(),
+          total_price: turf.price_per_hour
+        })
       }
     );
 
@@ -162,7 +173,6 @@ if (!turf) {
     setBookingMessage("Unable to connect to the booking server.");
   }
 };
-
 
 const displayedTurfs = searchDone ? filteredTurfs : turfs;
   return (
