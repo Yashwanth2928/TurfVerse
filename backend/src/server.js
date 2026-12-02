@@ -385,7 +385,10 @@ async function requireAdmin(req, res, next) {
       .eq("id", authData.user.id)
       .single();
 
-    if (error || profile.role !== "admin") {
+    console.log("Admin profile:", profile);
+console.log("Profile error:", error);
+
+if (error || !profile || profile.role !== "admin") {
       return res.status(403).json({
         success: false,
         message: "Admin access required"
