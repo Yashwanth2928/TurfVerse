@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
 import MyBookings from "./pages/MyBookings";
+import Refreshments from "./pages/Refreshments";
 
 function App() {
   const [theme, setTheme] = useState(
@@ -33,6 +34,7 @@ function App() {
         <Route path="/login" element={<Auth />} />
         <Route path="/register" element={<Auth />} />
         <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/refreshments" element={<Refreshments />} />
       </Routes>
 
       <Footer />
