@@ -7,6 +7,7 @@ function Refreshments() {
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   useEffect(() => {
     fetch("https://turfverse-backend.onrender.com/api/refreshments")
@@ -19,6 +20,7 @@ function Refreshments() {
   }, []);
 
   const addToCart = (item) => {
+    setMessage("");
     setCart((current) => {
       const existing = current.find((x) => x.id === item.id);
 
@@ -51,8 +53,13 @@ function Refreshments() {
     0
   );
 
+  const cartCount = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
   const placeOrder = async () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || placingOrder) return;
 
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -62,6 +69,9 @@ function Refreshments() {
     }
 
     try {
+      setPlacingOrder(true);
+      setMessage("");
+
       const response = await fetch(
         "https://turfverse-backend.onrender.com/api/orders",
         {
@@ -86,76 +96,131 @@ function Refreshments() {
       }
 
       setCart([]);
-      setMessage("Order placed successfully!");
+      setMessage("🎉 Order placed successfully!");
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setPlacingOrder(false);
     }
   };
 
-  if (loading) return <p>Loading refreshments...</p>;
+  if (loading) {
+    return <div className="refresh-loading">🥤 Preparing your refreshments...</div>;
+  }
 
   return (
-    <div style={{ padding: "30px", maxWidth: "1100px", margin: "auto" }}>
-      <h1>Refreshments</h1>
-      <p>Choose your favourite refreshments.</p>
+    <div className="refresh-page">
+      <div className="refresh-hero">
+        <span className="refresh-tag">⚡ FUEL YOUR GAME</span>
+        <h1>Refresh & <span>Recharge.</span></h1>
+        <p>Great games deserve great refreshments. Grab your favourites!</p>
+        <div className="refresh-hero-bottom">
+          <span>🥤 Fresh choices</span>
+          <span>⚽ Game-time essentials</span>
+          <span>🛒 Easy ordering</span>
+        </div>
+      </div>
 
-      {message && <p>{message}</p>}
+      {message && (
+        <div className={`refresh-message ${message.includes("successfully") ? "success" : ""}`}>
+          {message}
+        </div>
+      )}
 
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "20px"
-      }}>
-        {items.map((item) => (
-          <div key={item.id} style={{
-            padding: "20px",
-            border: "1px solid #ccc",
-            borderRadius: "12px"
-          }}>
-            <h3>{item.name}</h3>
-            <p>{item.description}</p>
-            <h3>₹{item.price}</h3>
-            <button onClick={() => addToCart(item)}>
-              Add to Cart
-            </button>
+      <div className="refresh-section-heading">
+        <div>
+          <span className="refresh-eyebrow">THE REFRESHMENT BAR</span>
+          <h2>Pick Your Favourites</h2>
+          <p>Something refreshing for every match.</p>
+        </div>
+        <div className="refresh-cart-count">
+          🛒 {cartCount} items
+        </div>
+      </div>
+
+      <div className="refresh-products">
+        {items.map((item, index) => (
+          <div className="refresh-product-card" key={item.id}>
+            <div className={`refresh-product-art art-${index % 4}`}>
+              <span>
+                {item.name.toLowerCase().includes("water")
+                  ? "💧"
+                  : item.name.toLowerCase().includes("juice")
+                  ? "🍊"
+                  : item.name.toLowerCase().includes("energy")
+                  ? "⚡"
+                  : "🥤"}
+              </span>
+              <small>FRESH PICK</small>
+            </div>
+
+            <div className="refresh-product-info">
+              <h3>{item.name}</h3>
+              <p>{item.description}</p>
+
+              <div className="refresh-product-bottom">
+                <strong>₹{item.price}</strong>
+                <button onClick={() => addToCart(item)}>
+                  + Add to Cart
+                </button>
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
-      <hr style={{ margin: "30px 0" }} />
-
-      <h2>Your Cart</h2>
-
-      {cart.length === 0 ? (
-        <p>Your cart is empty.</p>
-      ) : (
-        cart.map((item) => (
-          <div key={item.id} style={{
-            display: "flex",
-            gap: "15px",
-            alignItems: "center",
-            marginBottom: "12px"
-          }}>
-            <span>{item.name} — ₹{item.price}</span>
-            <button onClick={() => changeQuantity(item.id, -1)}>
-              -
-            </button>
-            <span>{item.quantity}</span>
-            <button onClick={() => changeQuantity(item.id, 1)}>
-              +
-            </button>
+      <div className="refresh-cart-section">
+        <div className="refresh-cart-header">
+          <div>
+            <span className="refresh-eyebrow">YOUR SELECTION</span>
+            <h2>🛒 Your Cart</h2>
           </div>
-        ))
-      )}
+          <span>{cartCount} items</span>
+        </div>
 
-      <h2>Total: ₹{total}</h2>
+        {cart.length === 0 ? (
+          <div className="refresh-empty-cart">
+            <span>🛍️</span>
+            <h3>Your cart is waiting!</h3>
+            <p>Add some refreshments to get started.</p>
+          </div>
+        ) : (
+          <div className="refresh-cart-items">
+            {cart.map((item) => (
+              <div className="refresh-cart-item" key={item.id}>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>₹{item.price} each</p>
+                </div>
 
-      <button
-        onClick={placeOrder}
-        disabled={cart.length === 0}
-      >
-        Place Order
-      </button>
+                <div className="refresh-quantity">
+                  <button onClick={() => changeQuantity(item.id, -1)}>−</button>
+                  <strong>{item.quantity}</strong>
+                  <button onClick={() => changeQuantity(item.id, 1)}>+</button>
+                </div>
+
+                <strong className="refresh-item-total">
+                  ₹{item.price * item.quantity}
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="refresh-checkout">
+          <div>
+            <span>Total Amount</span>
+            <strong>₹{total}</strong>
+          </div>
+
+          <button
+            onClick={placeOrder}
+            disabled={cart.length === 0 || placingOrder}
+          >
+            {placingOrder ? "Placing Order..." : "Place Order →"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

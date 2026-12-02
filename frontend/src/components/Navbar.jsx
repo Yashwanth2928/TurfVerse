@@ -3,20 +3,41 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, UserRound, Sun, Moon } from "lucide-react";
 import supabase from "../supabase";
+import NotificationBell from "./NotificationBell";
 
 function Navbar({ theme, toggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
 
   useEffect(() => {
+    const loadUser = async (sessionUser) => {
+      setUser(sessionUser ?? null);
+      setRole(null);
+
+      if (!sessionUser) return;
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", sessionUser.id)
+        .maybeSingle();
+
+      if (!error) {
+        setRole(data?.role ?? "user");
+      } else {
+        console.error("Unable to load user role:", error.message);
+      }
+    };
+
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+      loadUser(data.session?.user);
     });
 
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      loadUser(session?.user);
     });
 
     return () => subscription.unsubscribe();
@@ -27,6 +48,7 @@ function Navbar({ theme, toggleTheme }) {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setRole(null);
     closeMenu();
   };
 
@@ -45,10 +67,18 @@ function Navbar({ theme, toggleTheme }) {
         <a href="/#services">Services</a>
         <a href="/#turfs">Explore Turfs</a>
         <Link to="/my-bookings">My Bookings</Link>
-        <a href="/#refreshments">Refreshments</a>
+        <Link to="/refreshments" onClick={closeMenu}>Refreshments</Link>
+
+        {user && role === "admin" && (
+          <Link to="/admin" onClick={closeMenu}>
+            Admin Dashboard
+          </Link>
+        )}
       </div>
 
       <div className="nav-actions">
+        {user && <NotificationBell />}
+
         <button
           className="theme-toggle"
           onClick={toggleTheme}
@@ -94,7 +124,13 @@ function Navbar({ theme, toggleTheme }) {
           <a href="/#about" onClick={closeMenu}>About</a>
           <a href="/#services" onClick={closeMenu}>Services</a>
           <a href="/#turfs" onClick={closeMenu}>Explore Turfs</a>
-          <a href="/#refreshments" onClick={closeMenu}>Refreshments</a>
+          <Link to="/refreshments" onClick={closeMenu}>Refreshments</Link>
+
+          {user && role === "admin" && (
+            <Link to="/admin" onClick={closeMenu}>
+              🛠️ Admin Dashboard
+            </Link>
+          )}
 
           <button onClick={toggleTheme}>
             {theme === "light" ? "Dark Mode 🌙" : "Light Mode ☀️"}
