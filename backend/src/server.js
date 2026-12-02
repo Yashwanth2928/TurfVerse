@@ -122,6 +122,52 @@ app.get("/api/bookings/:userId", async (req, res) => {
   }
 });
 
+// Cancel a booking
+app.patch("/api/bookings/:bookingId/cancel", async (req, res) => {
+  try {
+    const { bookingId } = req.params;
+    const { user_id } = req.body;
+
+    if (!user_id) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID is required"
+      });
+    }
+
+    const { data, error } = await supabase
+      .from("bookings")
+      .update({ status: "cancelled" })
+      .eq("id", bookingId)
+      .eq("user_id", user_id)
+      .eq("status", "pending")
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found or cannot be cancelled"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data
+    });
+
+  } catch (error) {
+    console.error("Cancel booking error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
 
 // Create a booking
 app.post("/api/bookings", async (req, res) => {
