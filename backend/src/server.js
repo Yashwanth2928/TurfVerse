@@ -216,6 +216,208 @@ app.post("/api/bookings", async (req, res) => {
   }
 });
 
+
+// Place a refreshment order
+app.post("/api/orders", async (req, res) => {
+  try {
+    const { user_id, items } = req.body;
+
+    if (!user_id || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID and cart items are required"
+      });
+    }
+
+    // Get current refreshment prices from database
+    const ids = [...new Set(items.map(item => item.refreshment_id))];
+
+    if (items.some(item =>
+      !item.refreshment_id ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1
+    )) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid cart items"
+      });
+    }
+
+    const { data: refreshments, error: fetchError } = await supabase
+      .from("refreshments")
+      .select("id, price")
+      .in("id", ids)
+      .eq("is_available", true);
+
+    if (fetchError) throw fetchError;
+
+    if (!refreshments || refreshments.length !== ids.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Some refreshments are unavailable"
+      });
+    }
+
+    const orderItems = items.map(item => {
+      const refreshment = refreshments.find(
+        r => r.id === item.refreshment_id
+      );
+
+      return {
+        refreshment_id: item.refreshment_id,
+        quantity: item.quantity,
+        unit_price: refreshment.price
+      };
+    });
+
+    const total_price = orderItems.reduce(
+      (sum, item) => sum + item.unit_price * item.quantity,
+      0
+    );
+
+    // Save order
+    const { data: order, error: orderError } = await supabase
+      .from("orders")
+      .insert([{
+        user_id,
+        total_price,
+        status: "pending"
+      }])
+      .select()
+      .single();
+
+    if (orderError) throw orderError;
+
+    // Save order items
+    const rows = orderItems.map(item => ({
+      order_id: order.id,
+      ...item
+    }));
+
+    const { error: itemsError } = await supabase
+      .from("order_items")
+      .insert(rows);
+
+    if (itemsError) {
+      await supabase.from("orders").delete().eq("id", order.id);
+      throw itemsError;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "Order placed successfully",
+      data: order
+    });
+
+  } catch (error) {
+    console.error("Order error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
+
+app.post("/api/orders", async (req, res) => {
+  try {
+    const { user_id, items } = req.body;
+
+    if (!user_id || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID and cart items are required"
+      });
+    }
+
+    const ids = [...new Set(items.map(item => item.refreshment_id))];
+
+    if (items.some(item =>
+      !item.refreshment_id ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1
+    )) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid cart items"
+      });
+    }
+
+    const { data: refreshments, error: fetchError } = await supabase
+      .from("refreshments")
+      .select("id, price")
+      .in("id", ids)
+      .eq("is_available", true);
+
+    if (fetchError) throw fetchError;
+
+    if (!refreshments || refreshments.length !== ids.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Some refreshments are unavailable"
+      });
+    }
+
+    const orderItems = items.map(item => {
+      const refreshment = refreshments.find(
+        r => r.id === item.refreshment_id
+      );
+
+      return {
+        refreshment_id: item.refreshment_id,
+        quantity: item.quantity,
+        unit_price: refreshment.price
+      };
+    });
+
+    const total_price = orderItems.reduce(
+      (sum, item) => sum + item.unit_price * item.quantity,
+      0
+    );
+
+    const { data: order, error: orderError } = await supabase
+      .from("orders")
+      .insert([{
+        user_id,
+        total_price,
+        status: "pending"
+      }])
+      .select()
+      .single();
+
+    if (orderError) throw orderError;
+
+    const rows = orderItems.map(item => ({
+      order_id: order.id,
+      ...item
+    }));
+
+    const { error: itemsError } = await supabase
+      .from("order_items")
+      .insert(rows);
+
+    if (itemsError) {
+      await supabase.from("orders").delete().eq("id", order.id);
+      throw itemsError;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "Order placed successfully",
+      data: order
+    });
+
+  } catch (error) {
+    console.error("Order error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`TurfVerse server running on http://localhost:${PORT}`);
 });
