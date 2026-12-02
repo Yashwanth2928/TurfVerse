@@ -1,6 +1,16 @@
 
 import { useEffect, useState } from "react";
 import supabase from "../supabase";
+import {
+  CalendarDays,
+  Clock,
+  MapPin,
+  Trophy,
+  IndianRupee,
+  XCircle,
+  CheckCircle,
+  Ticket
+} from "lucide-react";
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -23,11 +33,13 @@ function MyBookings() {
 
       const result = await response.json();
 
-      if (result.success) {
-        setBookings(result.data);
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load bookings");
       }
+
+      setBookings(result.data);
     } catch (error) {
-      console.error("Error fetching bookings:", error);
+      setMessage(error.message);
     } finally {
       setLoading(false);
     }
@@ -50,6 +62,8 @@ function MyBookings() {
 
       const { data: { user } } = await supabase.auth.getUser();
 
+      if (!user) throw new Error("Please login first.");
+
       const response = await fetch(
         `https://turfverse-backend.onrender.com/api/bookings/${bookingId}/cancel`,
         {
@@ -66,7 +80,7 @@ function MyBookings() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not cancel booking");
+        throw new Error(result.message || "Cancellation failed");
       }
 
       setMessage("Booking cancelled successfully!");
@@ -79,45 +93,132 @@ function MyBookings() {
     }
   };
 
-  if (loading) return <p>Loading bookings...</p>;
+  if (loading) {
+    return <div className="booking-loading">Loading your bookings...</div>;
+  }
 
   return (
-    <div className="my-bookings">
-      <h1>My Bookings</h1>
+    <div className="my-bookings-page">
 
-      {message && <p>{message}</p>}
+      <div className="booking-hero">
+        <div className="booking-hero-icon">
+          <Ticket size={36} />
+        </div>
+
+        <h1>My Bookings</h1>
+        <p>Your games, your moments, all in one place.</p>
+
+        <span className="booking-count">
+          {bookings.length} {bookings.length === 1 ? "Booking" : "Bookings"}
+        </span>
+      </div>
+
+      {message && (
+        <div className="booking-message">
+          {message}
+        </div>
+      )}
 
       {bookings.length === 0 ? (
-        <p>You haven't made any bookings yet.</p>
+        <div className="empty-bookings">
+          <Trophy size={55} />
+          <h2>No bookings yet!</h2>
+          <p>Book your favourite turf and start playing.</p>
+        </div>
       ) : (
-        bookings.map((booking) => (
-          <div className="booking-card" key={booking.id}>
-            <h3>{booking.turfs?.name || "Turf Booking"}</h3>
+        <div className="bookings-container">
 
-            <p>
-              Date: {new Date(booking.start_time).toLocaleDateString()}
-            </p>
+          {bookings.map((booking) => (
+            <div className="booking-card" key={booking.id}>
 
-            <p>
-              Time: {new Date(booking.start_time).toLocaleTimeString()}
-            </p>
+              <div className="booking-card-header">
+                <div>
+                  <span className="booking-label">BOOKING ID</span>
+                  <h3>#{booking.id.slice(0, 8).toUpperCase()}</h3>
+                </div>
 
-            <p>Price: ₹{booking.total_price}</p>
-            <p>Status: {booking.status}</p>
+                <span className={`booking-status ${booking.status}`}>
+                  {booking.status === "cancelled" ? (
+                    <XCircle size={15} />
+                  ) : booking.status === "confirmed" ? (
+                    <CheckCircle size={15} />
+                  ) : (
+                    <Clock size={15} />
+                  )}
+                  {booking.status}
+                </span>
+              </div>
 
-            {booking.status === "pending" && (
-              <button
-                onClick={() => handleCancel(booking.id)}
-                disabled={cancellingId === booking.id}
-              >
-                {cancellingId === booking.id
-                  ? "Cancelling..."
-                  : "Cancel Booking"}
-              </button>
-            )}
-          </div>
-        ))
+              <div className="booking-turf-name">
+                <Trophy size={23} />
+                <h2>{booking.turfs?.name || "Turf Booking"}</h2>
+              </div>
+
+              <div className="booking-details">
+
+                <div className="booking-detail">
+                  <CalendarDays size={19} />
+                  <div>
+                    <span>Date</span>
+                    <strong>
+                      {new Date(booking.start_time).toLocaleDateString()}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="booking-detail">
+                  <Clock size={19} />
+                  <div>
+                    <span>Time</span>
+                    <strong>
+                      {new Date(booking.start_time).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                      })}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="booking-detail">
+                  <MapPin size={19} />
+                  <div>
+                    <span>Location</span>
+                    <strong>
+                      {booking.turfs?.location || "Turf location"}
+                    </strong>
+                  </div>
+                </div>
+
+              </div>
+
+              <div className="booking-card-footer">
+                <div>
+                  <span>Total Amount</span>
+                  <h2>
+                    <IndianRupee size={21} />
+                    {booking.total_price}
+                  </h2>
+                </div>
+
+                {booking.status === "pending" && (
+                  <button
+                    className="cancel-booking-btn"
+                    onClick={() => handleCancel(booking.id)}
+                    disabled={cancellingId === booking.id}
+                  >
+                    {cancellingId === booking.id
+                      ? "Cancelling..."
+                      : "Cancel Booking"}
+                  </button>
+                )}
+              </div>
+
+            </div>
+          ))}
+
+        </div>
       )}
+
     </div>
   );
 }
