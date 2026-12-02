@@ -418,6 +418,43 @@ app.post("/api/orders", async (req, res) => {
   }
 });
 
+
+// Get order history for a specific user
+app.get("/api/orders/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const { data, error } = await supabase
+      .from("orders")
+      .select(`
+        *,
+        order_items (
+          *,
+          refreshments (
+            name
+          )
+        )
+      `)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      data
+    });
+
+  } catch (error) {
+    console.error("Order history error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`TurfVerse server running on http://localhost:${PORT}`);
 });
