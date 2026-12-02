@@ -19,7 +19,7 @@ useEffect(() => {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/bookings/${user.id}`
+        `https://turfverse-backend.onrender.com/api/bookings/${user.id}`
       );
 
       const result = await response.json();
